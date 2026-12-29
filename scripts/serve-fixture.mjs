@@ -5,9 +5,12 @@ import { resolve, extname, sep } from 'node:path';
 const root=resolve('site');
 http.createServer(async(req,res)=>{
   try {
-    const path=new URL(req.url,'http://localhost').pathname;
+    const url=new URL(req.url,'http://localhost');
+    const path=url.pathname==='/'?'/legacy.html':url.pathname;
     let body,type;
-    if(path==='/__fixture.js'){body=await readFile('tests/browser-fixture.js');type='text/javascript';}
+    if(path==='/__nearby.html'){body=await readFile('tests/nearby-browser.html');type='text/html';}
+    else if(path==='/__nearby.js'){body=await readFile('tests/nearby-browser.js');type='text/javascript';}
+    else if(path==='/__fixture.js'){body=await readFile('tests/browser-fixture.js');type='text/javascript';}
     else if(path==='/__device-tests.html'){body=await readFile('tests/device-key-browser.html');type='text/html';}
     else if(path==='/__device-tests.js'){body=await readFile('tests/device-key-browser.js');type='text/javascript';}
     else {

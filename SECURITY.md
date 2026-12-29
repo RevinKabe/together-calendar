@@ -1,5 +1,19 @@
 # Security model
 
+## Local calendar
+
+The main page runs without a login. Chrome stores an AES-GCM encrypted snapshot in IndexedDB using a non-extractable 256-bit key stored in the same browser and a new random 96-bit IV per write. This protects a detached copy of the ciphertext. It does not lock the app. Anyone with access to the unlocked browser, or code running on the same origin, can use the key. Protect both phones with screen locks. Clearing storage, eviction or losing both phones can destroy all copies.
+
+The static shell comes from GitHub Pages. It includes the font, scanner and QR encoder and is cached separately from records. GitHub may see website requests. The local app has no calendar API, login provider, cloud signaling service, analytics or remote QR service. The previous calendar is a separate document on the same origin. It still uses its original authentication and encryption rules. Other pages and scripts on this origin are part of the trust boundary.
+
+Pairing is an explicit, in-person exchange of fresh WebRTC descriptions with certificate fingerprints and session information. Treat both QR codes as private. They do not contain records or the local encryption key. The scanner uses the camera only during scanning. Only scan the intended phone's live code. Anyone you pair with receives the full calendar and can change it. Disconnecting stops future updates but cannot retract data already sent. No persistent device authorization or person-level identity is provided.
+
+WebRTC data channels use DTLS. The app supplies no STUN or TURN servers, accepts only private or link-local IP addresses and single-label mDNS hostnames, and builds a single data-channel description from validated fields. Local reachability is not proof of a particular Wi-Fi network or physical proximity. Browsers manage the network interface, including VPNs. Devices on isolated networks may be unable to connect. See [WebRTC data channel security](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Using_data_channels) and [ICE configuration](https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/RTCPeerConnection).
+
+## Previous cloud calendar only
+
+The rest of this document describes [the previous version](LEGACY.md). These account, MFA and recovery controls apply only to that version.
+
 ## Content encryption
 
 Each space uses a cryptographically random 256-bit key generated in the browser. It is separate from account credentials and is never uploaded or put in invitation URLs. By default it stays only in tab memory. The optional **Remember the key on this device** feature stores a non-extractable CryptoKey in this browser's IndexedDB; it never stores the recovery-key string. Users must still keep the recovery key in a password manager and share it privately. Losing all copies permanently loses access to the content.

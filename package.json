@@ -1,13 +1,13 @@
 {
   "name": "together-calendar",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "A shared calendar and to-do list for the everyday.",
+  "description": "An offline calendar and to-do list for two phones with local Wi-Fi sync.",
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:database": "node tests/database.mjs",
-    "check": "node --check site/app.js && node --check site/calendar.js && node --check site/crypto.js && node --check site/encrypted-store.js && node --check site/device-keys.js"
+    "check": "node scripts/check-syntax.mjs"
   }
 }
