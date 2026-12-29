@@ -1,12 +1,16 @@
 import {dayKey,asDate,monthGrid,view,merge,revise} from './records.js';
 import {openPlanner} from './storage.js';
 import {pairing} from './pair.js';
+import {androidPlanner,automaticPairing} from './android.js';
 
 if (window.top !== window.self) throw new Error('Open Together directly.');
 const $ = id => document.getElementById(id);
 const icons = {
   wifi:'<path d="M2 8a16 16 0 0 1 20 0M5.5 12a11 11 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".65" fill="currentColor"/>',
-  info:'<circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1M12 7.5h.01"/>',
+  settings:'<path d="M4 7h6m4 0h6M4 17h2m4 0h10"/><circle cx="12" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>',
+  auto:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+  moon:'<path d="M20 14A8.5 8.5 0 0 1 10 4 8.5 8.5 0 1 0 20 14Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
   left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',
   plus:'<path d="M5 12h14M12 5v14"/>',x:'<path d="m6 6 12 12M6 18 18 6"/>',
   date:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-12 5h2"/>',
@@ -230,14 +234,22 @@ function updateToday() {
   if (today !== key) { if (selected === today) selected = key; today = key; render(); }
 }
 async function boot() {
-  db = await openPlanner();
-  sync = pairing({snapshot:() => records, receive:input => update(current=>merge(current,input),true), notify});
+  const native = window.TogetherAndroid;
+  db = native ? androidPlanner(native) : await openPlanner();
+  const callbacks = {snapshot:() => records, receive:input => update(current=>merge(current,input),true), notify};
+  if (native) {
+    $('web-info').hidden = true;
+    $('native-info').hidden = false;
+    sync = pairing(callbacks,'browser-transfer');
+    automaticPairing(native,() => run(async () => { show(await db.read()); sync.publish(); }).catch(warn));
+  } else sync = pairing(callbacks);
   if ('BroadcastChannel' in window) {
     tabs = new BroadcastChannel('together-nearby-changes');
     tabs.onmessage = () => run(async () => { show(await db.read()); sync.publish(); }).catch(warn);
   }
   show(await db.read());
   document.querySelector('main').inert = false;
+  native?.loaded();
   document.addEventListener('visibilitychange',() => {
     if (!document.hidden) {
       updateToday();
@@ -250,7 +262,9 @@ async function boot() {
   setInterval(updateToday,60000);
 }
 boot().catch(error => { $('sync').disabled = true; warn(error); });
-if ('serviceWorker' in navigator) {
+if (window.TogetherAndroid) {
+  $('offline').textContent = 'Available offline.';
+} else if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./offline.js').then(() => navigator.serviceWorker.ready)
     .then(() => { $('offline').textContent = 'Ready to use offline.'; })
     .catch(() => { $('offline').textContent = 'Offline access unavailable. Open in Chrome and try again.'; });

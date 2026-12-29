@@ -19,7 +19,7 @@
     <div class="brand"><img src="./nearby/mark.svg" alt="" width="37" height="37">together</div>
     <div class="tools">
       <button id="sync" class="soft"><span data-icon="wifi"></span><span id="sync-label">Sync phones</span></button>
-      <button id="info" class="icon" aria-label="About this calendar"><span data-icon="info"></span></button>
+      <button id="info" class="icon" aria-label="Settings"><span data-icon="settings"></span></button>
     </div>
   </header>
   <noscript>Turn on JavaScript to use Together.</noscript>
@@ -90,12 +90,37 @@
     <div id="versions"></div>
   </dialog>
   <dialog id="about" aria-labelledby="about-title">
-    <div class="heading"><h2 id="about-title">On this phone</h2><button class="icon" data-close aria-label="Close"><span data-icon="x"></span></button></div>
+    <div class="heading"><h2 id="about-title">Settings</h2><button class="icon" data-close aria-label="Close"><span data-icon="x"></span></button></div>
+    <fieldset id="theme"><legend>Appearance</legend>
+      <div class="switches">
+        <button data-theme="auto"><span data-icon="auto"></span>System</button>
+        <button data-theme="light"><span data-icon="sun"></span>Light</button>
+        <button data-theme="dark"><span data-icon="moon"></span>Dark</button>
+      </div>
+    </fieldset>
+    <section id="native-info" hidden>
+      <p>Your plans are saved on this phone. Anyone who can open the app can read them. There’s no cloud backup.</p>
+      <p>Pair once for automatic Wi-Fi sync. Keep the sync service running on both phones. If Android stops it, reopen Together.</p>
+      <button id="browser-transfer" class="soft">Copy plans from a browser</button>
+      <small>Use the two QR codes to merge both calendars over Wi-Fi. Open the browser calendar on another device.</small>
+    </section>
+    <section id="web-info">
+    <p>For automatic Wi-Fi sync after one scan, install Together on both Android phones.</p>
+    <a class="download" href="./together.apk" download="Together.apk">Download Together for Android</a>
     <p>Plans are saved in this browser. Anyone who can open the app on this device can read them. Clearing site data removes this copy.</p>
     <p>Sync with your other phone regularly. There’s no cloud backup. Pair again after closing the app or losing the connection.</p>
     <p id="offline" role="status">Preparing offline access…</p>
     <p>In Chrome, open the ⋮ menu, choose <strong>Install and create shortcut</strong> or <strong>Add to Home screen</strong>, then <strong>Install</strong>.</p>
     <a href="./legacy.html">Open the previous calendar (sign-in required)</a>
+    </section>
+  </dialog>
+  <dialog id="automatic" aria-labelledby="auto-title">
+    <div class="heading"><h2 id="auto-title">Sync phones</h2><button class="icon" data-close aria-label="Close"><span data-icon="x"></span></button></div>
+    <p id="auto-message" role="status"></p>
+    <img id="invite" alt="One-time pairing code" hidden>
+    <video id="scanner" autoplay muted playsinline hidden></video>
+    <div id="auto-actions"></div>
+    <small id="auto-hint"></small>
   </dialog>
   <dialog id="pair" aria-labelledby="pair-title">
     <div class="heading"><h2 id="pair-title">Sync phones</h2><button class="icon" data-close aria-label="Close"><span data-icon="x"></span></button></div>

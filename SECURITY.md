@@ -1,6 +1,16 @@
 # Security model
 
-## Local calendar
+## Android app
+
+The Android version uses a bundled interface with external page loads blocked. It keeps records and pairing information in a private, backup-excluded file encrypted with AES-256-GCM using Android Keystore. There is no app password. Anyone with access to an unlocked phone can use Together and authorize another phone. Protect both devices with screen locks. Uninstalling or clearing the app removes its local copy. There is no server backup. The signing key for app updates is separate from all calendar keys.
+
+The first phone shows a private invitation with its TLS certificate fingerprint, local address, port and a random single-use ticket valid for three minutes. The second phone checks the certificate fingerprint and sends the ticket and a fresh random credential over TLS 1.3. The first valid scanner becomes the paired phone. Show the code only to the intended phone. Later connections check the pinned certificate and the stored credential before sending records. The app accepts one pairing at a time. Anyone paired receives the entire calendar and can change it. Forgetting the pairing stops future automatic transfers and cannot revoke a copy already delivered.
+
+The sync service uses Android Wi-Fi network callbacks, a private IPv4 subnet check, a saved local endpoint and [Android network service discovery](https://developer.android.com/develop/connectivity/wifi/use-nsd). It has no cloud relay. Nearby devices may observe the advertised service name, a stable certificate fingerprint prefix, local addresses and traffic timing. The service can reconnect on any compatible Wi-Fi, including a public one. Use **Pause sync** to stop discovery and automatic sync. Wi-Fi reachability does not prove physical proximity. Android can delay or stop [foreground services](https://developer.android.com/develop/background-work/services/fgs/service-types). Open Together to restart an active pairing if necessary.
+
+The optional **Copy plans from a browser** action uses the browser WebRTC exchange below. It shares all records in both directions for the duration of the transfer. Closing the transfer ends that session. An active Android pairing may also receive the merged changes. There has been no independent security audit.
+
+## Local browser calendar
 
 The main page runs without a login. Chrome stores an AES-GCM encrypted snapshot in IndexedDB using a non-extractable 256-bit key stored in the same browser and a new random 96-bit IV per write. This protects a detached copy of the ciphertext. It does not lock the app. Anyone with access to the unlocked browser, or code running on the same origin, can use the key. Protect both phones with screen locks. Clearing storage, eviction or losing both phones can destroy all copies.
 

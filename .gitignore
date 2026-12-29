@@ -6,3 +6,8 @@ node_modules/
 !.env.example
 test-results/
 *.log
+*.p12
+*.jks
+*.keystore
+*.idsig
+android/build/

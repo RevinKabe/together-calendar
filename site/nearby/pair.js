@@ -9,7 +9,7 @@ export function makeCode(packet) {
   return qr;
 }
 
-export function pairing({snapshot,receive,notify}) {
+export function pairing({snapshot,receive,notify}, button = 'sync') {
   const $ = id => document.getElementById(id);
   const dialog = $('pair'), video = $('camera');
   let peer, connected = false, synced = false, cameraRun = 0, attempt = 0, lastError = '';
@@ -28,8 +28,10 @@ export function pairing({snapshot,receive,notify}) {
   function end() {
     attempt++; stopCamera();
     peer?.close(); peer = null; connected = synced = false;
-    $('sync-label').textContent = 'Sync phones';
-    $('sync').classList.remove('live');
+    if (button === 'sync') {
+      $('sync-label').textContent = 'Sync phones';
+      $('sync').classList.remove('live');
+    }
     $('code').removeAttribute('src');
   }
   function fail(error) {
@@ -41,14 +43,18 @@ export function pairing({snapshot,receive,notify}) {
   }
   function progress(saved) {
     synced = saved;
-    $('sync').classList.add('live');
-    $('sync-label').textContent = saved ? 'Synced' : 'Syncing…';
+    if (button === 'sync') {
+      $('sync').classList.add('live');
+      $('sync-label').textContent = saved ? 'Synced' : 'Syncing…';
+    }
     show(saved ? 'Both phones have saved the latest changes.' : 'Connected. Saving changes on both phones…',
-      ['done','disconnect'],'Keep both apps open. Edits sync automatically until you disconnect.');
+      ['done','disconnect'],button === 'sync' ? 'Keep both apps open. Edits sync automatically until you disconnect.' :
+        'Wait for both calendars to finish saving. Closing this window ends the browser transfer.');
   }
   function start() {
     end(); lastError = '';
-    show('Connect both phones to the same Wi-Fi. Show a code on one phone and scan it on the other. Then scan the reply.',
+    show(button === 'sync' ? 'Connect both phones to the same Wi-Fi. Show a code on one phone and scan it on the other. Then scan the reply.' :
+      'On the other phone, open Together in Chrome and tap Sync phones. Show a code here, scan it there, then scan the reply here.',
       ['choices'],'Only pair with someone you trust. Both phones will share all events and tasks, including future edits during this session.');
   }
   function begin() {
@@ -116,7 +122,8 @@ export function pairing({snapshot,receive,notify}) {
       frame();
     } catch { if (valid()) fail(new Error('Allow camera access in Chrome, then try again. Close any other app using the camera.')); }
   }
-  $('sync').onclick = () => {
+  $(button).onclick = () => {
+    if (button !== 'sync') $('about').close();
     if (connected) progress(synced);
     else if (!lastError) start();
     dialog.showModal();
@@ -136,7 +143,7 @@ export function pairing({snapshot,receive,notify}) {
   $('done').onclick = () => dialog.close();
   $('disconnect').onclick = () => { end(); dialog.close(); notify('Disconnected. Plans are saved on this phone.'); };
   dialog.addEventListener('close',() => {
-    if (!connected) end();
+    if (!connected || button !== 'sync') end();
     lastError = '';
   });
   document.addEventListener('visibilitychange',() => {
